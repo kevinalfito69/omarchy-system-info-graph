@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.kevinalfito69.system-graphs",
+  "name": "System Graphs",
+  "version": "1.0.0",
+  "author": "Kevin Alfito",
+  "description": "Live CPU, RAM, network traffic and Wi-Fi signal graphs that follow your Omarchy theme.",
+  "kinds": [
+    "bar-widget"
+  ],
+  "entryPoints": {
+    "barWidget": "Widget.qml"
+  },
+  "barWidget": {
+    "displayName": "System Graphs",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "graphWidth": 76,
+      "historySeconds": 60,
+      "networkMode": "traffic"
+    }
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/kevinalfito69/omarchy-system-info-graph"
+}
