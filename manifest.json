@@ -19,7 +19,8 @@
     "defaults": {
       "graphWidth": 76,
       "historySeconds": 60,
-      "networkMode": "traffic"
+      "networkMode": "traffic",
+      "netFloorKiB": 1
     }
   },
   "license": "MIT",
