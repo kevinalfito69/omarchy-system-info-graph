@@ -63,7 +63,7 @@ Settings live directly on this widget's entry in `~/.config/omarchy/shell.json`,
 | `graphWidth` | `76` | Width of each horizontal graph; clamped to 48–160 pixels. |
 | `historySeconds` | `60` | Retained one-second samples; clamped to 15–180. |
 | `networkMode` | `traffic` | `traffic` for download/upload, or `signal` for Wi-Fi quality (0–100%). |
-| `netFloorKiB` | `1` | Traffic graph noise floor in KiB/s; samples below it draw flat. `0` disables the floor. |
+| `netFloorKiB` | `1` | Combined download + upload noise floor in KiB/s. The graph subtracts it once per sample before auto-scaling; tooltip rates stay exact. `0` disables the floor. |
 
 The default horizontal widget is 236 pixels wide. A vertical bar stacks the three graphs. To move it:
 
