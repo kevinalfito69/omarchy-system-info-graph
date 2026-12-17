@@ -23,6 +23,7 @@ Actual Wi-Fi hardware quality, multi-monitor lifecycle, complex VPN routing, a f
 ```sh
 omarchy plugin validate .
 python3 -m unittest discover -s tests -v
+node --test tests/test_traffic_canvas.cjs
 python3 tests/qml_smoke.py
 ```
 
