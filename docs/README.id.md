@@ -9,6 +9,7 @@ Entri widget menggunakan ID publik `io.github.kevinalfito69.system-graphs`. Prot
 - `graphWidth`: lebar setiap grafik horizontal, default 76 piksel.
 - `historySeconds`: riwayat 15–180 detik, default 60.
 - `networkMode`: `traffic` untuk grafik unduh/unggah, `signal` untuk kekuatan Wi-Fi.
+- `netFloorKiB`: ambang kebisingan grafik jaringan (KiB/s), default 1; sampel di bawah ambang digambar datar, `0` menonaktifkan.
 - Arahkan kursor ke grafik untuk melihat angka lengkap. Grafik jaringan memakai skala otomatis; tinggi grafik bukan persentase kapasitas internet.
 - Sinyal Wi-Fi bergantung dukungan driver. Kabel atau VPN dapat menunjukkan trafik tanpa angka sinyal.
 

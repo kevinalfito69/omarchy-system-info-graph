@@ -10,6 +10,7 @@ BarWidget {
     readonly property int graphWidth: Math.max(48, Math.min(160, Number(setting("graphWidth", 76)) || 76))
     readonly property int historySize: Math.max(15, Math.min(180, Number(setting("historySeconds", 60)) || 60))
     readonly property bool signalMode: setting("networkMode", "traffic") === "signal"
+    readonly property real netFloorKiB: Math.max(0, Number(setting("netFloorKiB", 1)) || 0)
     readonly property int tileWidth: vertical ? Math.max(24, barSize - 4) : graphWidth
     readonly property int tileHeight: vertical ? 42 : Math.max(24, barSize - 4)
     property var samples: []
@@ -34,7 +35,7 @@ BarWidget {
         if (index === 1) return "RAM  " + latest.ram.toFixed(1) + "%\n" + gib(latest.memoryUsed) + " / " + gib(latest.memoryTotal) + "\nUsed = total − available"
         return (latest.interface || "Offline") + "\n↓ " + rate(latest.rx) + "   ↑ " + rate(latest.tx)
             + "\nWi-Fi signal: " + (latest.signal === null ? "not available (wired/VPN/offline)" : latest.signal + "%")
-            + (signalMode ? "" : "\nTraffic graph auto-scales to visible history")
+            + (signalMode ? "" : "\nTraffic graph auto-scales after subtracting a combined " + netFloorKiB + " KiB/s noise floor from download + upload")
     }
 
     Process {
@@ -98,9 +99,10 @@ BarWidget {
                         ctx.clearRect(0, 0, width, height)
                         const data = root.samples
                         if (!data.length) return
-                        let maxRate = 1024
+                        const floorRate = root.netFloorKiB * 1024
+                        let span = 1024
                         if (tile.index === 2 && !root.signalMode) {
-                            for (let s of data) maxRate = Math.max(maxRate, s.rx + s.tx)
+                            for (let s of data) span = Math.max(span, s.rx + s.tx - floorRate)
                         }
                         const step = width / root.historySize
                         for (let i = 0; i < data.length; i++) {
@@ -108,8 +110,14 @@ BarWidget {
                             let a = tile.index === 0 ? s.cpu / 100 : s.ram / 100
                             let b = 0
                             if (tile.index === 2) {
-                                a = root.signalMode ? (s.signal === null ? 0 : s.signal / 100) : s.rx / maxRate
-                                b = root.signalMode ? 0 : s.tx / maxRate
+                                if (root.signalMode) {
+                                    a = s.signal === null ? 0 : s.signal / 100
+                                } else {
+                                    const total = s.rx + s.tx
+                                    const fraction = total > 0 ? Math.max(0, total - floorRate) / total : 0
+                                    a = s.rx * fraction / span
+                                    b = s.tx * fraction / span
+                                }
                             }
                             const x = (root.historySize - data.length + i) * step
                             const ah = Math.max(0, Math.min(1, a)) * height
