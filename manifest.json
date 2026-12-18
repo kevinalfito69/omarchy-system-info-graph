@@ -20,7 +20,8 @@
       "graphWidth": 76,
       "historySeconds": 60,
       "networkMode": "traffic",
-      "netFloorKiB": 1
+      "netFloorKiB": 1,
+      "showLabels": true
     }
   },
   "license": "MIT",
