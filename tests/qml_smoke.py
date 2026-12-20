@@ -18,6 +18,7 @@ import qs.Commons
 import "Graphs"
 ShellRoot {
     Window {
+        id: rootWindow
         visible: true; width: 300; height: 170
         QtObject {
             id: host
@@ -33,12 +34,33 @@ ShellRoot {
             function showTooltip(item, text) {}
         }
         Widget { id: widget; anchors.centerIn: parent; bar: host }
+        function checkCaptions(expected) {
+            var boxes = []
+            function walk(item) {
+                if (!item) return
+                if (item.objectName === "graphCaption") boxes.push(item)
+                var kids = item.children
+                if (kids) for (var i = 0; i < kids.length; i++) walk(kids[i])
+            }
+            walk(widget)
+            if (boxes.length !== 3) throw new Error("Expected 3 captions, got " + boxes.length)
+            for (var j = 0; j < boxes.length; j++)
+                if (boxes[j].visible !== expected) throw new Error("Caption visibility mismatch")
+        }
         Timer {
             interval: 3500; running: true
             onTriggered: {
                 if (!widget.ready || widget.samples.length < 2 || widget.failed)
                     throw new Error("Sampler did not produce valid data")
                 if (widget.implicitWidth !== 236) throw new Error("Horizontal geometry")
+                if (!widget.showLabels) throw new Error("Labels should default on")
+                rootWindow.checkCaptions(true)
+                widget.settings = { showLabels: false }
+                if (widget.showLabels) throw new Error("showLabels false ignored")
+                rootWindow.checkCaptions(false)
+                widget.settings = { showLabels: true }
+                if (!widget.showLabels) throw new Error("showLabels true ignored")
+                rootWindow.checkCaptions(true)
                 host.vertical = true
                 Color.accent = "#89b4fa"
                 Color.urgent = "#f38ba8"
@@ -65,7 +87,10 @@ with tempfile.TemporaryDirectory(prefix='system-graphs-test-') as temporary:
     (root / 'imports/qs').mkdir(parents=True)
     (root / 'imports/qs/Commons').symlink_to(shell / 'Commons', target_is_directory=True)
     (root / 'imports/qs/Ui').symlink_to(shell / 'Ui', target_is_directory=True)
-    lint = shutil.which('qmllint') or '/usr/lib/qt6/bin/qmllint'
+    lint = next((path for path in (shutil.which('qmllint6'), '/usr/lib/qt6/bin/qmllint',
+                                   shutil.which('qmllint')) if path and Path(path).is_file()), None)
+    if not lint:
+        raise SystemExit('qmllint not found')
     subprocess.run([lint, '-I', str(root / 'imports'), str(repo / 'Widget.qml')], check=True)
     (root / 'shell.qml').write_text(qml)
     (root / 'runtime').mkdir(mode=0o700)

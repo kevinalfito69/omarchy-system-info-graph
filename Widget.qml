@@ -131,6 +131,7 @@ BarWidget {
                     }
                 }
                 Rectangle {
+                    objectName: "graphCaption"
                     visible: root.showLabels
                     x: 2; y: 2
                     width: caption.implicitWidth + 4
