@@ -64,6 +64,7 @@ Settings live directly on this widget's entry in `~/.config/omarchy/shell.json`,
 | `historySeconds` | `60` | Retained one-second samples; clamped to 15–180. |
 | `networkMode` | `traffic` | `traffic` for download/upload, or `signal` for Wi-Fi quality (0–100%). |
 | `netFloorKiB` | `1` | Combined download + upload noise floor in KiB/s. The graph subtracts it once per sample before auto-scaling; tooltip rates stay exact. `0` disables the floor. |
+| `showLabels` | `true` | Show the CPU/RAM/NET caption over each graph. `false` renders the graphs only. |
 
 The default horizontal widget is 236 pixels wide. A vertical bar stacks the three graphs. To move it:
 

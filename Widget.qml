@@ -11,6 +11,7 @@ BarWidget {
     readonly property int historySize: Math.max(15, Math.min(180, Number(setting("historySeconds", 60)) || 60))
     readonly property bool signalMode: setting("networkMode", "traffic") === "signal"
     readonly property real netFloorKiB: Math.max(0, Number(setting("netFloorKiB", 1)) || 0)
+    readonly property bool showLabels: setting("showLabels", true) !== false
     readonly property int tileWidth: vertical ? Math.max(24, barSize - 4) : graphWidth
     readonly property int tileHeight: vertical ? 42 : Math.max(24, barSize - 4)
     property var samples: []
@@ -130,6 +131,8 @@ BarWidget {
                     }
                 }
                 Rectangle {
+                    objectName: "graphCaption"
+                    visible: root.showLabels
                     x: 2; y: 2
                     width: caption.implicitWidth + 4
                     height: caption.implicitHeight + 2
